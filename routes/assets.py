@@ -7,7 +7,6 @@ from schemas.asset_schema import AssetResponse
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["assets"])
-
 asset_service = AssetService()
 
 

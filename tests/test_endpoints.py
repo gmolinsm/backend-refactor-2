@@ -149,3 +149,37 @@ def test_legacy_measurements_returns_400_for_inverted_range(client):
         params={"signalIds": SIGNAL_ID, "from": DATE_TO, "to": DATE_FROM},
     )
     assert response.status_code == 400
+
+
+def test_legacy_measurements_limit_caps_results(client):
+    unlimited = client.get(
+        "/measurements",
+        params={"signalIds": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO},
+    )
+    limited = client.get(
+        "/measurements",
+        params={"signalIds": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO, "limit": 5},
+    )
+    assert limited.status_code == 200
+    assert len(limited.json()) == 5
+    assert len(limited.json()) <= len(unlimited.json())
+
+
+def test_legacy_measurements_limit_zero_is_invalid(client):
+    response = client.get(
+        "/measurements",
+        params={"signalIds": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO, "limit": 0},
+    )
+    assert response.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# Asset signal schema validation
+# ---------------------------------------------------------------------------
+
+def test_asset_signals_have_expected_fields(client):
+    response = client.get("/api/v1/assets")
+    asset = response.json()[0]
+    signal = asset["signals"][0]
+    for field in ("SignalGId", "SignalId", "SignalName", "AssetId", "Unit"):
+        assert field in signal, f"Expected field {field!r} in signal response"

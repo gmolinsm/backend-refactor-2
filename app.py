@@ -3,11 +3,8 @@ import logging
 import logging.config
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
-from api.v1.endpoints import assets as assets_v1
-from api.v2.routes import measurements_router
+from routes import assets, measurements, measurement_legacy
 from core.config import get_config
-from services import measurement_legacy
 
 
 def _configure_logging(log_level: str) -> None:
@@ -55,8 +52,8 @@ def create_app() -> FastAPI:
             content={"detail": "Internal server error"},
         )
 
-    app.include_router(assets_v1.router, prefix="/api/v1")
-    app.include_router(measurements_router.router, prefix="/api/v1")
+    app.include_router(assets.router, prefix="/api/v1")
+    app.include_router(measurements.router, prefix="/api/v1")
     app.include_router(measurement_legacy.router)
 
     return app

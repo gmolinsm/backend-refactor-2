@@ -1,8 +1,11 @@
 """Schemas package."""
-from schemas.asset_schema import AssetResponse, AssetListResponse, AssetDTO
-from schemas.measurement_schema import MeasurementRequest, MeasurementResponse, MeasurementsListResponse
+from schemas.asset_schema import AssetResponse, SignalSchema
+from schemas.measurement_schema import MeasurementRequest, MeasurementResponse, MeasurementStatsResponse
 
 __all__ = [
-    "AssetResponse", "AssetListResponse", "AssetDTO",
-    "MeasurementRequest", "MeasurementResponse", "MeasurementsListResponse"
+    "SignalSchema",
+    "AssetResponse",
+    "MeasurementRequest",
+    "MeasurementResponse",
+    "MeasurementStatsResponse",
 ]

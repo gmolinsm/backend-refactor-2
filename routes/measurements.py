@@ -1,9 +1,9 @@
 """Measurements statistics router."""
 import logging
 from fastapi import APIRouter, HTTPException, Query
-from typing import Any, Dict
 from datetime import datetime
 from services.measurement_service import MeasurementService
+from schemas.measurement_schema import MeasurementStatsResponse
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["measurements"])
@@ -11,7 +11,7 @@ router = APIRouter(tags=["measurements"])
 measurement_service = MeasurementService()
 
 
-@router.get("/measurements/stats/{signal_id}", response_model=Dict[str, Any])
+@router.get("/measurements/stats/{signal_id}", response_model=MeasurementStatsResponse)
 async def get_signal_stats(
     signal_id: str,
     from_date: str = Query(..., alias="from", description="Start date (ISO format)"),
