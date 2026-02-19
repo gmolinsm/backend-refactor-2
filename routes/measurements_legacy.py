@@ -15,7 +15,7 @@ router = APIRouter(tags=["measurements legacy"])
 
 @router.get("/measurements", response_model=List[MeasurementResponse])
 async def get_measurements_endpoint(
-    signalIds: str = Query(..., description="Comma-separated signal IDs"),
+    signal_ids: str = Query(..., description="Comma-separated signal IDs"),
     from_date: str = Query(..., alias="from", description="Start date (ISO format)"),
     to_date: str = Query(..., alias="to", description="End date (ISO format)"),
     limit: Optional[int] = Query(None, ge=1, description="Maximum number of records to return"),
@@ -26,7 +26,7 @@ async def get_measurements_endpoint(
     Without `limit` all matching records are returned.
     """
     try:
-        signal_id_list = [sid.strip() for sid in signalIds.split(",")]
+        signal_id_list = [sid.strip() for sid in signal_ids.split(",")]
         from_dt = parse_date(from_date)
         to_dt = parse_date(to_date)
 

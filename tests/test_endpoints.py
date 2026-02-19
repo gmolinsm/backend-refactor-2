@@ -117,7 +117,7 @@ def test_stats_returns_400_for_invalid_date_format(client):
 def test_legacy_measurements_returns_200(client):
     response = client.get(
         "/measurements",
-        params={"signalIds": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO},
+        params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO},
     )
     assert response.status_code == 200
 
@@ -125,7 +125,7 @@ def test_legacy_measurements_returns_200(client):
 def test_legacy_measurements_returns_list(client):
     response = client.get(
         "/measurements",
-        params={"signalIds": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO},
+        params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO},
     )
     data = response.json()
     assert isinstance(data, list)
@@ -135,7 +135,7 @@ def test_legacy_measurements_returns_list(client):
 def test_legacy_measurements_schema(client):
     response = client.get(
         "/measurements",
-        params={"signalIds": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO},
+        params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO},
     )
     m = response.json()[0]
     assert "signal_id" in m
@@ -146,7 +146,7 @@ def test_legacy_measurements_schema(client):
 def test_legacy_measurements_returns_400_for_inverted_range(client):
     response = client.get(
         "/measurements",
-        params={"signalIds": SIGNAL_ID, "from": DATE_TO, "to": DATE_FROM},
+        params={"signal_ids": SIGNAL_ID, "from": DATE_TO, "to": DATE_FROM},
     )
     assert response.status_code == 400
 
@@ -154,11 +154,11 @@ def test_legacy_measurements_returns_400_for_inverted_range(client):
 def test_legacy_measurements_limit_caps_results(client):
     unlimited = client.get(
         "/measurements",
-        params={"signalIds": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO},
+        params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO},
     )
     limited = client.get(
         "/measurements",
-        params={"signalIds": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO, "limit": 5},
+        params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO, "limit": 5},
     )
     assert limited.status_code == 200
     assert len(limited.json()) == 5
@@ -168,7 +168,7 @@ def test_legacy_measurements_limit_caps_results(client):
 def test_legacy_measurements_limit_zero_is_invalid(client):
     response = client.get(
         "/measurements",
-        params={"signalIds": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO, "limit": 0},
+        params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO, "limit": 0},
     )
     assert response.status_code == 422
 
