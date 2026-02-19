@@ -181,5 +181,5 @@ def test_asset_signals_have_expected_fields(client):
     response = client.get("/api/v1/assets")
     asset = response.json()[0]
     signal = asset["signals"][0]
-    for field in ("signal_gid", "signal_id", "signal_name", "asset_id", "unit"):
+    for field in ("SignalGId", "SignalId", "SignalName", "AssetId", "Unit"):
         assert field in signal, f"Expected field {field!r} in signal response"
