@@ -1,10 +1,6 @@
 """Database operations for assets."""
-import logging
 from typing import List, Dict
 from db.signal_db import load_signals
-
-logger = logging.getLogger(__name__)
-
 
 def get_assets() -> List[Dict]:
     """Return all assets, each grouped with their signals."""
