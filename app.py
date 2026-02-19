@@ -3,7 +3,7 @@ import logging
 import logging.config
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from routes import assets, measurements, measurement_legacy
+from routes import assets, measurements, measurements_legacy
 from core.config import get_config
 
 
@@ -54,6 +54,6 @@ def create_app() -> FastAPI:
 
     app.include_router(assets.router, prefix="/api/v1")
     app.include_router(measurements.router, prefix="/api/v1")
-    app.include_router(measurement_legacy.router)
+    app.include_router(measurements_legacy.router)
 
     return app

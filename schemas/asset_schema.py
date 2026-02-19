@@ -1,23 +1,18 @@
 """Asset API schemas."""
 from typing import List
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class SignalSchema(BaseModel):
-    """A signal record as stored in signal.json (PascalCase keys preserved)."""
+    """A signal record. Aliases map PascalCase JSON keys to snake_case fields."""
 
-    SignalGId: str
-    SignalId: str
-    SignalName: str
-    AssetId: str
-    Unit: str
+    model_config = ConfigDict(populate_by_name=True)
 
-    @field_validator("SignalGId", "SignalId", "SignalName", "AssetId")
-    @classmethod
-    def must_be_non_empty(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("field must not be empty")
-        return v
+    signal_gid: str = Field(alias="SignalGId")
+    signal_id: str = Field(alias="SignalId")
+    signal_name: str = Field(alias="SignalName")
+    asset_id: str = Field(alias="AssetId")
+    unit: str = Field(alias="Unit")
 
 
 class AssetResponse(BaseModel):
@@ -25,10 +20,3 @@ class AssetResponse(BaseModel):
 
     asset_id: str
     signals: List[SignalSchema]
-
-    @field_validator("asset_id")
-    @classmethod
-    def asset_id_must_be_non_empty(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("asset_id must not be empty")
-        return v
