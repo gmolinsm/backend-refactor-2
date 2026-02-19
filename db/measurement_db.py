@@ -6,6 +6,8 @@ from datetime import datetime
 from functools import lru_cache
 from typing import List, Dict
 
+from utils.date_utils import validate_date_range
+
 logger = logging.getLogger(__name__)
 
 
@@ -39,6 +41,9 @@ def _load_all_measurements() -> List[Dict]:
 
 
 def get_measurements(signal_ids: List[str], from_date: datetime, to_date: datetime) -> List[Dict]:
+    if not validate_date_range(from_date, to_date):
+            raise ValueError("Invalid date range")
+    
     """Return measurements for the given signal IDs within [from_date, to_date]."""
     from db.signal_db import load_signals  # local import avoids circular dependency
 

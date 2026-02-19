@@ -13,13 +13,6 @@ logger = logging.getLogger(__name__)
 class MeasurementService:
     """Service for managing measurements."""
 
-    def get_measurements(self, signal_ids: List[str], from_date: datetime, to_date: datetime) -> List[Dict]:
-        """Get measurements for signals in date range."""
-        if not validate_date_range(from_date, to_date):
-            raise ValueError("Invalid date range")
-
-        measurements = get_measurements(signal_ids, from_date, to_date)
-        return [format_measurement(m) for m in measurements]
 
     def calculate_signal_stats(self, signal_id: str, from_date: datetime, to_date: datetime) -> Dict:
         """Calculate statistics for a signal over a date range."""
