@@ -52,6 +52,11 @@ def create_app() -> FastAPI:
             content={"detail": "Internal server error"},
         )
 
+    @app.get("/health", tags=["health"])
+    async def get_health():
+        """Liveness probe — returns 200 with status ok."""
+        return JSONResponse(content={"status": "ok"})
+
     app.include_router(assets.router, prefix="/api/v1")
     app.include_router(measurements.router, prefix="/api/v1")
     app.include_router(measurements_legacy.router)

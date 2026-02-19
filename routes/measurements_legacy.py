@@ -4,7 +4,6 @@ import logging
 from fastapi import APIRouter, HTTPException, Query
 from typing import List, Optional
 from db.measurement_db import get_measurements
-from helpers.routers_cleanup import cleanup
 from schemas.measurement_schema import MeasurementResponse
 
 logger = logging.getLogger(__name__)
@@ -46,6 +45,3 @@ async def get_measurements_endpoint(
     except Exception as e:
         logger.exception("Unexpected error in get_measurements")
         raise HTTPException(status_code=500, detail=str(e))
-
-
-cleanup(router)
