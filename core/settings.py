@@ -1,21 +1,20 @@
-"""Application settings and environment variables."""
-import os
+"""Application settings — loaded from environment / .env file."""
 from pydantic_settings import BaseSettings
 
+
 class AppSettings(BaseSettings):
-    """Application settings loaded from environment."""
+    """All tuneable settings for the application.
+
+    Values can be overridden via environment variables or a .env file.
+    See .env.example for the full list.
+    """
+
     app_name: str = "AssetAPI"
     api_version: str = "v1"
-    debug_mode: bool = True
+    # Keep False in production; set DEBUG_MODE=true in .env only for local dev
+    debug_mode: bool = False
     data_path: str = "data/signal.json"
-    
-    class Config:
-        env_file = ".env"
+    # Logging level: DEBUG, INFO, WARNING, ERROR
+    log_level: str = "INFO"
 
-class Settings(BaseSettings):
-    """Alternative settings class."""
-    APP_NAME: str = "AssetAPI"
-    API_VERSION: str = "v1"
-    
-    class Config:
-        env_file = ".env"
+    model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}

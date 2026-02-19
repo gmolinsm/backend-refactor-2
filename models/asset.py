@@ -1,17 +1,14 @@
-"""Asset model definition."""
-from typing import List, Optional
+"""Asset domain model."""
+from typing import List
 from pydantic import BaseModel
 
+
 class AssetModel(BaseModel):
-    """Asset model with signals."""
+    """Asset with its associated signals."""
     asset_id: str
     signals: List[dict]
 
-class Asset(BaseModel):
-    """Alternative Asset representation."""
-    assetId: str
-    signalList: List[dict]
 
 def create_asset(asset_id: str, signals: list) -> AssetModel:
-    """Factory function to create asset."""
+    """Factory function to create an AssetModel."""
     return AssetModel(asset_id=asset_id, signals=signals)

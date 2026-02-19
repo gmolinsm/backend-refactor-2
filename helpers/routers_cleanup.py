@@ -1,14 +1,12 @@
+"""Attaches shared utility routes (e.g. health check) to a router."""
+from fastapi import APIRouter
+from fastapi.responses import JSONResponse
 
-from fastapi import Request
-from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
 
+def cleanup(router: APIRouter) -> None:
+    """Register a /health endpoint on the given router."""
 
-# Setup templates
-templates = Jinja2Templates(directory="templates")
-
-def cleanup(router):
-    @router.get("/health", response_class=HTMLResponse) # type: ignore
-    async def get_health(request: Request):
-        """Health check endpoint."""
-        return templates.TemplateResponse("index.html", {"request": request})
+    @router.get("/health", tags=["health"])
+    async def get_health():
+        """Liveness probe — returns 200 with status ok."""
+        return JSONResponse(content={"status": "ok"})
