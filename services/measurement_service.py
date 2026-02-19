@@ -1,9 +1,7 @@
 """Measurement service."""
 import logging
 from datetime import datetime
-from typing import List, Dict
-from utils.date_utils import validate_date_range
-from utils.measurement_utils import format_measurement
+from typing import Dict
 from db.measurement_db import get_measurements
 import statistics
 
@@ -16,7 +14,7 @@ class MeasurementService:
 
     def calculate_signal_stats(self, signal_id: str, from_date: datetime, to_date: datetime) -> Dict:
         """Calculate statistics for a signal over a date range."""
-        if not validate_date_range(from_date, to_date):
+        if not from_date < to_date:
             raise ValueError("Invalid date range")
 
         measurements = get_measurements([signal_id], from_date, to_date)

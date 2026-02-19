@@ -1,7 +1,7 @@
 """Measurements statistics router."""
+from datetime import datetime
 import logging
 from fastapi import APIRouter, HTTPException, Query
-from datetime import datetime
 from services.measurement_service import MeasurementService
 from schemas.measurement_schema import MeasurementStatsResponse
 

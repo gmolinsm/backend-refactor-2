@@ -1,8 +1,8 @@
 """Legacy measurements router."""
+from datetime import datetime
 import logging
 from fastapi import APIRouter, HTTPException, Query
 from typing import List, Optional
-from utils.date_utils import parse_date, validate_date_range
 from utils.measurement_utils import format_measurement
 from db.measurement_db import get_measurements
 from helpers.routers_cleanup import cleanup
@@ -27,10 +27,10 @@ async def get_measurements_endpoint(
     """
     try:
         signal_id_list = [sid.strip() for sid in signal_ids.split(",")]
-        from_dt = parse_date(from_date)
-        to_dt = parse_date(to_date)
+        from_dt = datetime.fromisoformat(from_date)
+        to_dt = datetime.fromisoformat(to_date)
 
-        if not validate_date_range(from_dt, to_dt):
+        if not from_dt < to_dt:
             raise HTTPException(status_code=400, detail="Invalid date range: 'from' must be before 'to'")
 
         measurements = get_measurements(signal_id_list, from_dt, to_dt)
