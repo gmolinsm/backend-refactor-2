@@ -3,7 +3,6 @@ from datetime import datetime
 import logging
 from fastapi import APIRouter, HTTPException, Query
 from typing import List, Optional
-from utils.measurement_utils import format_measurement
 from db.measurement_db import get_measurements
 from helpers.routers_cleanup import cleanup
 from schemas.measurement_schema import MeasurementResponse
@@ -30,7 +29,7 @@ async def get_measurements_endpoint(
         from_dt = datetime.fromisoformat(from_date)
         to_dt = datetime.fromisoformat(to_date)
 
-        if not from_dt < to_dt:
+        if from_dt >= to_dt:
             raise HTTPException(status_code=400, detail="Invalid date range: 'from' must be before 'to'")
 
         measurements = get_measurements(signal_id_list, from_dt, to_dt)
@@ -38,7 +37,7 @@ async def get_measurements_endpoint(
             measurements = measurements[:limit]
 
         logger.debug("Returning %d measurements for signals %s", len(measurements), signal_id_list)
-        return [format_measurement(m) for m in measurements]
+        return measurements
 
     except HTTPException:
         raise

@@ -14,8 +14,8 @@ class MeasurementService:
 
     def calculate_signal_stats(self, signal_id: str, from_date: datetime, to_date: datetime) -> Dict:
         """Calculate statistics for a signal over a date range."""
-        if not from_date < to_date:
-            raise ValueError("Invalid date range")
+        if from_date >= to_date:
+            raise ValueError("Invalid date range: 'from' must be before 'to'")
 
         measurements = get_measurements([signal_id], from_date, to_date)
         logger.debug("Found %d measurements for signal %s", len(measurements), signal_id)

@@ -5,6 +5,7 @@ import os
 from datetime import datetime
 from functools import lru_cache
 from typing import List, Dict
+from db.signal_db import load_signals
 
 logger = logging.getLogger(__name__)
 
@@ -39,11 +40,10 @@ def _load_all_measurements() -> List[Dict]:
 
 
 def get_measurements(signal_ids: List[str], from_date: datetime, to_date: datetime) -> List[Dict]:
-    if not from_date < to_date:
-        raise ValueError("Invalid date range")
-    
     """Return measurements for the given signal IDs within [from_date, to_date]."""
-    from db.signal_db import load_signals  # local import avoids circular dependency
+
+    if from_date >= to_date:
+        raise ValueError("Invalid date range: 'from' must be before 'to'")
 
     unit_by_signal: Dict[str, str] = {
         s["SignalId"]: s.get("Unit", "") for s in load_signals()
