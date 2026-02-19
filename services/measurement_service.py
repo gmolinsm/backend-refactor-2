@@ -1,7 +1,7 @@
 """Measurement service."""
 import logging
 from datetime import datetime
-from typing import Dict
+from models.measurements import MeasurementStatsResponse
 from db.measurements import get_measurements
 import statistics
 
@@ -12,7 +12,7 @@ class MeasurementService:
     """Service for managing measurements."""
 
 
-    def calculate_signal_stats(self, signal_id: str, from_date: datetime, to_date: datetime) -> Dict:
+    def calculate_signal_stats(self, signal_id: str, from_date: datetime, to_date: datetime) -> MeasurementStatsResponse:
         """Calculate statistics for a signal over a date range."""
         if from_date >= to_date:
             raise ValueError("Invalid date range: 'from' must be before 'to'")
@@ -21,28 +21,23 @@ class MeasurementService:
         logger.debug("Found %d measurements for signal %s", len(measurements), signal_id)
 
         if not measurements:
-            return {
-                "signal_id": signal_id,
-                "from_date": from_date.isoformat(),
-                "to_date": to_date.isoformat(),
-                "count": 0,
-                "mean": None,
-                "min": None,
-                "max": None,
-                "median": None,
-                "std_dev": None,
-            }
+            return MeasurementStatsResponse(
+                signal_id=signal_id,
+                from_date=from_date.isoformat(),
+                to_date=to_date.isoformat(),
+                count=0,
+            )
 
         values = [m["value"] for m in measurements]
 
-        return {
-            "signal_id": signal_id,
-            "from_date": from_date.isoformat(),
-            "to_date": to_date.isoformat(),
-            "count": len(values),
-            "mean": round(statistics.mean(values), 2),
-            "min": round(min(values), 2),
-            "max": round(max(values), 2),
-            "median": round(statistics.median(values), 2),
-            "std_dev": round(statistics.stdev(values), 2) if len(values) > 1 else 0.0,
-        }
+        return MeasurementStatsResponse(
+            signal_id=signal_id,
+            from_date=from_date.isoformat(),
+            to_date=to_date.isoformat(),
+            count=len(values),
+            mean=round(statistics.mean(values), 2),
+            min=round(min(values), 2),
+            max=round(max(values), 2),
+            median=round(statistics.median(values), 2),
+            std_dev=round(statistics.stdev(values), 2) if len(values) > 1 else 0.0,
+        )
