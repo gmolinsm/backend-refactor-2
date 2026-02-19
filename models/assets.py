@@ -1,7 +1,7 @@
 """Asset API schemas."""
 from typing import List
 from pydantic import BaseModel
-from schemas.signal_schema import SignalSchema
+from models.signals import SignalSchema
 
 class AssetResponse(BaseModel):
     """Response payload for a single asset."""

@@ -3,8 +3,8 @@ from datetime import datetime
 import logging
 from fastapi import APIRouter, HTTPException, Query
 from typing import List, Optional
-from db.measurement_db import get_measurements
-from schemas.measurement_schema import MeasurementResponse
+from db.measurements import get_measurements
+from models.measurements import MeasurementResponse
 
 logger = logging.getLogger(__name__)
 

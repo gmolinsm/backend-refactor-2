@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, HTTPException
 from typing import List
 from services.asset_service import AssetService
-from schemas.asset_schema import AssetResponse
+from models.assets import AssetResponse
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["assets"])

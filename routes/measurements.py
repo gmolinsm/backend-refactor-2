@@ -3,7 +3,7 @@ from datetime import datetime
 import logging
 from fastapi import APIRouter, HTTPException, Query
 from services.measurement_service import MeasurementService
-from schemas.measurement_schema import MeasurementStatsResponse
+from models.measurements import MeasurementStatsResponse
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["measurements"])

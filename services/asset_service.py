@@ -1,7 +1,7 @@
 """Asset service layer."""
 import logging
 from typing import List, Dict
-from db.asset_db import get_assets
+from db.assets import get_assets
 
 logger = logging.getLogger(__name__)
 

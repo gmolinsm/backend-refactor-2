@@ -1,6 +1,6 @@
 """Database operations for assets."""
 from typing import List, Dict
-from db.signal_db import load_signals
+from db.signals import load_signals
 
 def get_assets() -> List[Dict]:
     """Return all assets, each grouped with their signals."""

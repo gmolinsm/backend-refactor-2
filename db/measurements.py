@@ -5,7 +5,7 @@ import os
 from datetime import datetime
 from functools import lru_cache
 from typing import List, Dict
-from db.signal_db import load_signals
+from db.signals import load_signals
 
 logger = logging.getLogger(__name__)
 

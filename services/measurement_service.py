@@ -2,7 +2,7 @@
 import logging
 from datetime import datetime
 from typing import Dict
-from db.measurement_db import get_measurements
+from db.measurements import get_measurements
 import statistics
 
 logger = logging.getLogger(__name__)
