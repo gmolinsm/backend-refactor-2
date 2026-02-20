@@ -8,8 +8,8 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql://assetapi:assetapi@db:5432/assetapi
-      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: ${DATABASE_URL:-postgresql://assetapi:assetapi@db:5432/assetapi}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       # Override SECRET_KEY via a .env file or shell export in production
       SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}

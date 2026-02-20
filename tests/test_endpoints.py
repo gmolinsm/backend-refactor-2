@@ -6,7 +6,7 @@ The test suite uses an in-memory SQLite database (see tests/conftest.py).
 No live PostgreSQL, Redis, or credentials are required.
 """
 
-import pytest
+from core.config import get_config
 
 # A known signal ID that exists in data/signal.json and measurements.csv
 SIGNAL_ID = "427038"
@@ -30,7 +30,14 @@ def test_health_returns_200(client):
 
 def test_health_returns_json_status_ok(client):
     response = client.get("/health")
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {
+        "status": "ok",
+        "version": f"{get_config().api_version}",
+        "checks": {
+            "database": "ok",
+            "redis": "ok"
+        }
+    }
 
 
 # ---------------------------------------------------------------------------

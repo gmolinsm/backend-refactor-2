@@ -36,6 +36,9 @@ class _FakeRedis:
     def exists(self, key: str) -> int:
         return 1 if key in self._store else 0
 
+    def ping(self) -> bool:
+        return True
+
 
 # ---------------------------------------------------------------------------
 # Dependency overrides
