@@ -1,17 +1,20 @@
 """Database operations for signals."""
-import json
-import logging
-from functools import lru_cache
-from typing import List, Dict
-from core.config import get_config
+from typing import Dict, List
 
-logger = logging.getLogger(__name__)
+from sqlalchemy.orm import Session
+
+from db.models import Signal
 
 
-@lru_cache(maxsize=1)
-def load_signals() -> List[Dict]:
-    """Load and cache signals from JSON file."""
-    settings = get_config()
-    logger.debug("Loading signals from %s", settings.data_path)
-    with open(settings.data_path, "r") as f:
-        return json.load(f)
+def load_signals(db: Session) -> List[Dict]:
+    """Return all signals as plain dicts."""
+    return [
+        {
+            "SignalId": s.id,
+            "SignalGId": s.gid,
+            "SignalName": s.name,
+            "AssetId": s.asset_id,
+            "Unit": s.unit or "",
+        }
+        for s in db.query(Signal).all()
+    ]

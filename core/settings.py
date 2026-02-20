@@ -13,8 +13,18 @@ class AppSettings(BaseSettings):
     api_version: str = "v1"
     # Keep False in production; set DEBUG_MODE=true in .env only for local dev
     debug_mode: bool = False
-    data_path: str = "data/signal.json"
     # Logging level: DEBUG, INFO, WARNING, ERROR
     log_level: str = "INFO"
+
+    # PostgreSQL connection string
+    database_url: str = "postgresql://assetapi:assetapi@localhost:5432/assetapi"
+
+    # JWT settings
+    secret_key: str = "change-me-in-production-use-a-long-random-string"
+    algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
+
+    # Redis connection string
+    redis_url: str = "redis://localhost:6379/0"
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}

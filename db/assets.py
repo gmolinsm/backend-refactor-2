@@ -1,18 +1,29 @@
 """Database operations for assets."""
-from typing import List, Dict
-from db.signals import load_signals
-from models.assets import AssetResponse
-from models.signals import SignalSchema
+from typing import List
 
-def get_assets() -> List[AssetResponse]:
-    """Return all assets, each grouped with their signals."""
-    signals = load_signals()
-    assets_dict: Dict[str, Dict] = {}
+from sqlalchemy.orm import Session, joinedload
 
-    for signal in signals:
-        asset_id = signal.get("AssetId")
-        if asset_id not in assets_dict:
-            assets_dict[asset_id] = {"asset_id": asset_id, "signals": []}
-        assets_dict[asset_id]["signals"].append(SignalSchema.model_validate(signal))
+from db.models import Asset
+from schemas.assets import AssetResponse
+from schemas.signals import SignalSchema
 
-    return [AssetResponse(**asset) for asset in assets_dict.values()]
+
+def get_assets(db: Session) -> List[AssetResponse]:
+    """Return all assets, each with their associated signals."""
+    assets = db.query(Asset).options(joinedload(Asset.signals)).all()
+    return [
+        AssetResponse(
+            asset_id=asset.id,
+            signals=[
+                SignalSchema.model_validate({
+                    "SignalGId": sig.gid,
+                    "SignalId": sig.id,
+                    "SignalName": sig.name,
+                    "AssetId": sig.asset_id,
+                    "Unit": sig.unit or "",
+                })
+                for sig in asset.signals
+            ],
+        )
+        for asset in assets
+    ]

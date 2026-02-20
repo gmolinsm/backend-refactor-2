@@ -1,6 +1,6 @@
 """Schemas package."""
-from models.assets import AssetResponse, SignalSchema
-from models.measurements import MeasurementRequest, MeasurementResponse, MeasurementStatsResponse
+from schemas.assets import AssetResponse, SignalSchema
+from schemas.measurements import MeasurementRequest, MeasurementResponse, MeasurementStatsResponse
 
 __all__ = [
     "SignalSchema",

@@ -1,13 +1,18 @@
 """Legacy measurements router."""
-from datetime import datetime
 import logging
-from fastapi import APIRouter, HTTPException, Query
+from datetime import datetime
 from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from auth.dependencies import get_current_user
 from db.measurements import get_measurements
-from models.measurements import MeasurementResponse
+from db.models import User
+from db.session import get_db
+from schemas.measurements import MeasurementResponse
 
 logger = logging.getLogger(__name__)
-
 router = APIRouter(tags=["measurements legacy"])
 
 
@@ -17,6 +22,8 @@ async def get_measurements_endpoint(
     from_date: str = Query(..., alias="from", description="Start date (ISO format)"),
     to_date: str = Query(..., alias="to", description="End date (ISO format)"),
     limit: Optional[int] = Query(None, ge=1, description="Maximum number of records to return"),
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(get_current_user),
 ):
     """Get measurements for specified signals and date range.
 
@@ -31,7 +38,7 @@ async def get_measurements_endpoint(
         if from_dt >= to_dt:
             raise HTTPException(status_code=400, detail="Invalid date range: 'from' must be before 'to'")
 
-        measurements = get_measurements(signal_id_list, from_dt, to_dt)
+        measurements = get_measurements(db, signal_id_list, from_dt, to_dt)
         if limit is not None:
             measurements = measurements[:limit]
 

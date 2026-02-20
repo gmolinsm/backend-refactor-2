@@ -1,10 +1,13 @@
 """Application factory and configuration."""
 import logging
 import logging.config
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from routes import assets, measurements, measurements_legacy
+
 from core.config import get_config
+from routes import assets, measurements, measurements_legacy
+from routes.auth import router as auth_router
 
 
 def _configure_logging(log_level: str) -> None:
@@ -31,7 +34,12 @@ def _configure_logging(log_level: str) -> None:
 
 
 def create_app() -> FastAPI:
-    """Create and configure the FastAPI application."""
+    """Create and configure the FastAPI application.
+
+    Database initialisation and seeding are the caller's responsibility and
+    must be performed before this function is called — see main.py for the
+    production boot sequence and tests/conftest.py for the test equivalent.
+    """
     settings = get_config()
     _configure_logging(settings.log_level)
 
@@ -57,6 +65,7 @@ def create_app() -> FastAPI:
         """Liveness probe — returns 200 with status ok."""
         return JSONResponse(content={"status": "ok"})
 
+    app.include_router(auth_router)
     app.include_router(assets.router, prefix="/api/v1")
     app.include_router(measurements.router, prefix="/api/v1")
     app.include_router(measurements_legacy.router)

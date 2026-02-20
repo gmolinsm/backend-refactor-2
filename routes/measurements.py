@@ -1,13 +1,18 @@
 """Measurements statistics router."""
-from datetime import datetime
 import logging
-from fastapi import APIRouter, HTTPException, Query
+from datetime import datetime
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from auth.dependencies import get_current_user
+from db.models import User
+from db.session import get_db
+from schemas.measurements import MeasurementStatsResponse
 from services.measurement_service import MeasurementService
-from models.measurements import MeasurementStatsResponse
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["measurements"])
-
 measurement_service = MeasurementService()
 
 
@@ -16,6 +21,8 @@ async def get_signal_stats(
     signal_id: str,
     from_date: str = Query(..., alias="from", description="Start date (ISO format)"),
     to_date: str = Query(..., alias="to", description="End date (ISO format)"),
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(get_current_user),
 ):
     """Calculate statistics for a signal over a date range.
 
@@ -26,7 +33,7 @@ async def get_signal_stats(
     try:
         from_dt = datetime.fromisoformat(from_date)
         to_dt = datetime.fromisoformat(to_date)
-        return measurement_service.calculate_signal_stats(signal_id, from_dt, to_dt)
+        return measurement_service.calculate_signal_stats(db, signal_id, from_dt, to_dt)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:

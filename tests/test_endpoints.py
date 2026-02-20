@@ -1,10 +1,12 @@
 """Endpoint integration tests.
 
 Run with:  pytest tests/
+
+The test suite uses an in-memory SQLite database (see tests/conftest.py).
+No live PostgreSQL, Redis, or credentials are required.
 """
+
 import pytest
-from fastapi.testclient import TestClient
-from app import create_app
 
 # A known signal ID that exists in data/signal.json and measurements.csv
 SIGNAL_ID = "427038"
@@ -14,10 +16,7 @@ DATE_TO = "2022-01-01T00:00:00"
 DATE_NO_DATA_FROM = "2000-01-01T00:00:00"
 DATE_NO_DATA_TO = "2000-12-31T23:59:59"
 
-
-@pytest.fixture(scope="module")
-def client():
-    return TestClient(create_app())
+# The `client` fixture is provided by tests/conftest.py.
 
 
 # ---------------------------------------------------------------------------
@@ -35,7 +34,42 @@ def test_health_returns_json_status_ok(client):
 
 
 # ---------------------------------------------------------------------------
-# Assets
+# Authentication — /auth/token
+# ---------------------------------------------------------------------------
+
+def test_login_returns_token(client):
+    """The seeded admin user can obtain a JWT."""
+    response = client.post(
+        "/auth/token",
+        data={"username": "admin", "password": "admin"},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert "access_token" in body
+    assert body["token_type"] == "bearer"
+
+
+def test_login_wrong_password_returns_401(client):
+    response = client.post(
+        "/auth/token",
+        data={"username": "admin", "password": "wrong"},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert response.status_code == 401
+
+
+def test_login_unknown_user_returns_401(client):
+    response = client.post(
+        "/auth/token",
+        data={"username": "nobody", "password": "x"},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert response.status_code == 401
+
+
+# ---------------------------------------------------------------------------
+# Assets  (auth dependency overridden in conftest — no token required)
 # ---------------------------------------------------------------------------
 
 def test_get_assets_returns_200(client):
@@ -56,6 +90,14 @@ def test_get_assets_schema(client):
     assert "asset_id" in asset
     assert "signals" in asset
     assert isinstance(asset["signals"], list)
+
+
+def test_asset_signals_have_expected_fields(client):
+    response = client.get("/api/v1/assets")
+    asset = response.json()[0]
+    signal = asset["signals"][0]
+    for field in ("SignalGId", "SignalId", "SignalName", "AssetId", "Unit"):
+        assert field in signal, f"Expected field {field!r} in signal response"
 
 
 # ---------------------------------------------------------------------------
@@ -107,7 +149,7 @@ def test_stats_returns_400_for_invalid_date_format(client):
         f"/api/v1/measurements/stats/{SIGNAL_ID}",
         params={"from": "not-a-date", "to": DATE_TO},
     )
-    assert response.status_code == 400 or response.status_code == 422
+    assert response.status_code in (400, 422)
 
 
 # ---------------------------------------------------------------------------
@@ -171,15 +213,3 @@ def test_legacy_measurements_limit_zero_is_invalid(client):
         params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO, "limit": 0},
     )
     assert response.status_code == 422
-
-
-# ---------------------------------------------------------------------------
-# Asset signal schema validation
-# ---------------------------------------------------------------------------
-
-def test_asset_signals_have_expected_fields(client):
-    response = client.get("/api/v1/assets")
-    asset = response.json()[0]
-    signal = asset["signals"][0]
-    for field in ("SignalGId", "SignalId", "SignalName", "AssetId", "Unit"):
-        assert field in signal, f"Expected field {field!r} in signal response"
