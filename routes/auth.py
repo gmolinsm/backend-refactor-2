@@ -12,7 +12,7 @@ from core.config import get_config
 from db.models import User
 from db.session import get_db
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+router = APIRouter()
 
 
 class Token(BaseModel):

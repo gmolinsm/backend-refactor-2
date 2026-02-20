@@ -32,3 +32,11 @@ def revoke_token(jti: str) -> None:
 def is_token_valid(jti: str) -> bool:
     """Return True only if the JTI exists (not revoked, not expired)."""
     return _get_client().exists(_key(jti)) == 1
+
+
+def ping() -> bool:
+    """Return True if Redis is reachable."""
+    try:
+        return _get_client().ping()
+    except Exception:
+        return False

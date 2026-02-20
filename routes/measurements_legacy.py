@@ -13,7 +13,7 @@ from db.session import get_db
 from schemas.measurements import MeasurementResponse
 
 logger = logging.getLogger(__name__)
-router = APIRouter(tags=["measurements legacy"])
+router = APIRouter()
 
 
 @router.get("/measurements", response_model=List[MeasurementResponse])

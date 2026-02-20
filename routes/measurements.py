@@ -12,7 +12,7 @@ from schemas.measurements import MeasurementStatsResponse
 from services.measurement_service import MeasurementService
 
 logger = logging.getLogger(__name__)
-router = APIRouter(tags=["measurements"])
+router = APIRouter()
 measurement_service = MeasurementService()
 
 

@@ -36,7 +36,7 @@ class MeasurementService:
                 count=0,
             )
 
-        values = [m["value"] for m in measurements]
+        values = [m.value for m in measurements]
 
         return MeasurementStatsResponse(
             signal_id=signal_id,

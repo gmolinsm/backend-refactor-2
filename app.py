@@ -4,10 +4,11 @@ import logging.config
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from core.config import get_config
-from routes import assets, measurements, measurements_legacy
-from routes.auth import router as auth_router
+from db.session import get_engine
+from routes import assets, measurements, measurements_legacy, auth
 
 
 def _configure_logging(log_level: str) -> None:
@@ -62,12 +63,32 @@ def create_app() -> FastAPI:
 
     @app.get("/health", tags=["health"])
     async def get_health():
-        """Liveness probe — returns 200 with status ok."""
-        return JSONResponse(content={"status": "ok"})
+        """Readiness probe — verifies DB and Redis connectivity."""
+        checks: dict[str, str] = {}
 
-    app.include_router(auth_router)
-    app.include_router(assets.router, prefix="/api/v1")
-    app.include_router(measurements.router, prefix="/api/v1")
-    app.include_router(measurements_legacy.router)
+        try:
+            with get_engine().connect() as conn:
+                conn.execute(text("SELECT 1"))
+            checks["database"] = "ok"
+        except Exception:
+            checks["database"] = "error"
+
+        from auth.redis_client import ping as redis_ping
+        checks["redis"] = "ok" if redis_ping() else "error"
+
+        healthy = all(v == "ok" for v in checks.values())
+        return JSONResponse(
+            status_code=200 if healthy else 503,
+            content={
+                "status": "ok" if healthy else "degraded",
+                "version": settings.api_version,
+                "checks": checks,
+            },
+        )
+
+    app.include_router(auth.router, prefix="/auth", tags=["auth"])
+    app.include_router(assets.router, prefix="/api/v1", tags=["assets"])
+    app.include_router(measurements.router, prefix="/api/v1", tags=["measurements"])
+    app.include_router(measurements_legacy.router, tags=["measurements legacy"])
 
     return app

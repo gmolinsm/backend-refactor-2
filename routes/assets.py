@@ -12,7 +12,7 @@ from schemas.assets import AssetResponse
 from services.asset_service import AssetService
 
 logger = logging.getLogger(__name__)
-router = APIRouter(tags=["assets"])
+router = APIRouter()
 asset_service = AssetService()
 
 

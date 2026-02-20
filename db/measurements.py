@@ -1,10 +1,11 @@
 """Database operations for measurements."""
 from datetime import datetime
-from typing import Dict, List
+from typing import List
 
 from sqlalchemy.orm import Session
 
 from db.models import Measurement, Signal
+from schemas.measurements import MeasurementResponse
 
 
 def get_measurements(
@@ -12,7 +13,7 @@ def get_measurements(
     signal_ids: List[str],
     from_date: datetime,
     to_date: datetime,
-) -> List[Dict]:
+) -> List[MeasurementResponse]:
     """Return measurements for the given signal IDs within [from_date, to_date]."""
     rows = (
         db.query(Measurement, Signal.unit)
@@ -27,11 +28,11 @@ def get_measurements(
     )
 
     return [
-        {
-            "signal_id": m.signal_id,
-            "timestamp": m.timestamp,
-            "value": m.value,
-            "unit": unit or "",
-        }
+        MeasurementResponse(
+            signal_id=m.signal_id,
+            timestamp=m.timestamp,
+            value=m.value,
+            unit=unit or "",
+        )
         for m, unit in rows
     ]
