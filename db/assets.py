@@ -1,5 +1,5 @@
 """Database operations for assets."""
-from typing import List
+from typing import List, Optional
 
 from sqlalchemy.orm import Session, joinedload
 
@@ -8,9 +8,14 @@ from schemas.assets import AssetResponse
 from schemas.signals import SignalSchema
 
 
-def get_assets(db: Session) -> List[AssetResponse]:
-    """Return all assets, each with their associated signals."""
-    assets = db.query(Asset).options(joinedload(Asset.signals)).all()
+def get_assets(db: Session, offset: Optional[int] = None, limit: Optional[int] = None) -> List[AssetResponse]:
+    """Return assets, each with their associated signals. Supports optional offset/limit pagination."""
+    q = db.query(Asset).options(joinedload(Asset.signals))
+    if offset is not None:
+        q = q.offset(offset)
+    if limit is not None:
+        q = q.limit(limit)
+    assets = q.all()
     return [
         AssetResponse(
             asset_id=asset.id,

@@ -21,14 +21,15 @@ async def get_measurements_endpoint(
     signal_ids: str = Query(..., description="Comma-separated signal IDs"),
     from_date: str = Query(..., alias="from", description="Start date (ISO format)"),
     to_date: str = Query(..., alias="to", description="End date (ISO format)"),
+    offset: Optional[int] = Query(None, ge=0, description="Number of records to skip"),
     limit: Optional[int] = Query(None, ge=1, description="Maximum number of records to return"),
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ):
     """Get measurements for specified signals and date range.
 
-    Use `limit` to cap the number of returned rows (e.g. `?limit=500`).
-    Without `limit` all matching records are returned.
+    Use `offset` and `limit` to paginate results (e.g. `?offset=100&limit=100`).
+    Without pagination parameters all matching records are returned.
     """
     try:
         signal_id_list = [sid.strip() for sid in signal_ids.split(",")]
@@ -38,9 +39,7 @@ async def get_measurements_endpoint(
         if from_dt >= to_dt:
             raise HTTPException(status_code=400, detail="Invalid date range: 'from' must be before 'to'")
 
-        measurements = get_measurements(db, signal_id_list, from_dt, to_dt)
-        if limit is not None:
-            measurements = measurements[:limit]
+        measurements = get_measurements(db, signal_id_list, from_dt, to_dt, offset=offset, limit=limit)
 
         logger.debug("Returning %d measurements for signals %s", len(measurements), signal_id_list)
         return measurements

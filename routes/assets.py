@@ -1,8 +1,8 @@
 """Assets endpoint (v1)."""
 import logging
-from typing import List
+from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from auth.dependencies import get_current_user
@@ -18,12 +18,14 @@ asset_service = AssetService()
 
 @router.get("/assets", response_model=List[AssetResponse])
 async def get_assets(
+    offset: Optional[int] = Query(None, ge=0, description="Number of records to skip"),
+    limit: Optional[int] = Query(None, ge=1, description="Maximum number of records to return"),
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ):
-    """Return all assets with their signals."""
+    """Return assets with their signals."""
     try:
-        assets = asset_service.get_all_assets(db)
+        assets = asset_service.get_all_assets(db, offset=offset, limit=limit)
         if not assets:
             raise HTTPException(status_code=404, detail="No assets found")
         return assets

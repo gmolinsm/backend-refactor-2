@@ -14,8 +14,8 @@ logger = logging.getLogger(__name__)
 class AssetService:
     """Service for managing assets."""
 
-    def get_all_assets(self, db: Session) -> List[AssetResponse]:
-        """Return all assets with their associated signals."""
-        assets = get_assets(db)
+    def get_all_assets(self, db: Session, offset=None, limit=None) -> List[AssetResponse]:
+        """Return assets with their associated signals."""
+        assets = get_assets(db, offset=offset, limit=limit)
         logger.debug("Returning %d assets", len(assets))
         return assets

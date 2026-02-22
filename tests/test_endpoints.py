@@ -107,6 +107,31 @@ def test_asset_signals_have_expected_fields(client):
         assert field in signal, f"Expected field {field!r} in signal response"
 
 
+def test_get_assets_limit_caps_results(client):
+    all_assets = client.get("/api/v1/assets")
+    limited = client.get("/api/v1/assets", params={"limit": 1})
+    assert limited.status_code == 200
+    assert len(limited.json()) == 1
+    assert len(limited.json()) <= len(all_assets.json())
+
+
+def test_get_assets_offset_skips_records(client):
+    all_assets = client.get("/api/v1/assets").json()
+    offset_assets = client.get("/api/v1/assets", params={"offset": 1}).json()
+    assert len(offset_assets) == len(all_assets) - 1
+    assert offset_assets[0]["asset_id"] == all_assets[1]["asset_id"]
+
+
+def test_get_assets_limit_zero_is_invalid(client):
+    response = client.get("/api/v1/assets", params={"limit": 0})
+    assert response.status_code == 422
+
+
+def test_get_assets_negative_offset_is_invalid(client):
+    response = client.get("/api/v1/assets", params={"offset": -1})
+    assert response.status_code == 422
+
+
 # ---------------------------------------------------------------------------
 # Measurements stats
 # ---------------------------------------------------------------------------
@@ -214,9 +239,30 @@ def test_legacy_measurements_limit_caps_results(client):
     assert len(limited.json()) <= len(unlimited.json())
 
 
+def test_legacy_measurements_offset_skips_records(client):
+    all_measurements = client.get(
+        "/measurements",
+        params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO},
+    ).json()
+    offset_measurements = client.get(
+        "/measurements",
+        params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO, "offset": 1},
+    ).json()
+    assert len(offset_measurements) == len(all_measurements) - 1
+    assert offset_measurements[0]["timestamp"] == all_measurements[1]["timestamp"]
+
+
 def test_legacy_measurements_limit_zero_is_invalid(client):
     response = client.get(
         "/measurements",
         params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO, "limit": 0},
+    )
+    assert response.status_code == 422
+
+
+def test_legacy_measurements_negative_offset_is_invalid(client):
+    response = client.get(
+        "/measurements",
+        params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO, "offset": -1},
     )
     assert response.status_code == 422
