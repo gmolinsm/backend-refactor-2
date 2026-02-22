@@ -18,3 +18,6 @@ redis==5.0.1
 # Testing
 pytest==8.3.5
 httpx==0.27.2
+
+# Build
+build==1.2.2

@@ -1,4 +1,4 @@
-"""V2 routes package."""
-from routes import assets, measurements, measurements_legacy
+"""Routes package."""
+from routes import assets, auth, measurements, measurements_legacy
 
-__all__ = ["assets", "measurements", "measurements_legacy"]
+__all__ = ["assets", "auth", "measurements", "measurements_legacy"]

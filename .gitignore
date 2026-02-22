@@ -3,3 +3,7 @@ env/
 .env
 *.json
 *.csv
+
+# Local builds
+dist/
+signals_api.egg-info/

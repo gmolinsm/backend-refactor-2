@@ -18,3 +18,7 @@ tests/
 # IDE
 .vscode/
 .idea/
+
+# Local builds
+dist/
+signals_api.egg-info/
