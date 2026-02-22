@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field
 
+
 class SignalSchema(BaseModel):
     """A signal record."""
 

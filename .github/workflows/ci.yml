@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Job 1: Lint — ruff checks formatting and code quality
+  # ---------------------------------------------------------------------------
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ruff
+        run: pip install "ruff>=0.6.0"
+
+      - name: Check formatting
+        run: ruff format --check .
+
+      - name: Check linting
+        run: ruff check .
+
+  # ---------------------------------------------------------------------------
+  # Job 2: Unit Tests — pytest with in-memory SQLite and fake Redis
+  # No external services required; conftest.py stubs everything out.
+  # ---------------------------------------------------------------------------
+  test:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -e ".[test]"
+
+      - name: Run tests with coverage
+        run: pytest --tb=short -q --cov=. --cov-report=term-missing --cov-fail-under=70
+
+  # ---------------------------------------------------------------------------
+  # Job 3: Integration — real PostgreSQL 16 + Redis 7 + FastAPI via uvicorn
+  # Verifies that all three services start, connect, and report healthy.
+  # ---------------------------------------------------------------------------
+  integration:
+    name: Integration (FastAPI + PostgreSQL + Redis)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: assetapi
+          POSTGRES_PASSWORD: assetapi
+          POSTGRES_DB: assetapi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U assetapi"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://assetapi:assetapi@localhost:5432/assetapi
+      REDIS_URL: redis://localhost:6379/0
+      SECRET_KEY: ci-secret-key-replace-in-production-32c
+      APP_NAME: AssetAPI
+      API_VERSION: v1
+      DEBUG_MODE: "false"
+      LOG_LEVEL: INFO
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -e ".[test]"
+
+      - name: Create schema and seed database
+        run: python -m db.seed
+
+      - name: Start API server
+        run: uvicorn main:app --host 0.0.0.0 --port 8000 &
+
+      - name: Wait for server to be ready
+        run: |
+          echo "Waiting for API server..."
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:8000/health && break
+            echo "  attempt $i/20 — retrying in 1s"
+            sleep 1
+          done
+
+      - name: Assert health checks pass
+        run: python scripts/check_health.py http://localhost:8000

@@ -1,6 +1,6 @@
 """Database operations for measurements."""
+
 from datetime import datetime
-from typing import List, Optional
 
 from sqlalchemy.orm import Session
 
@@ -10,12 +10,12 @@ from schemas.measurements import MeasurementResponse
 
 def get_measurements(
     db: Session,
-    signal_ids: List[str],
+    signal_ids: list[str],
     from_date: datetime,
     to_date: datetime,
-    offset: Optional[int] = None,
-    limit: Optional[int] = None,
-) -> List[MeasurementResponse]:
+    offset: int | None = None,
+    limit: int | None = None,
+) -> list[MeasurementResponse]:
     """Return measurements for the given signal IDs within [from_date, to_date]. Supports optional offset/limit pagination."""
     q = (
         db.query(Measurement, Signal.unit)

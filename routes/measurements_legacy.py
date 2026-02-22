@@ -1,7 +1,7 @@
 """Legacy measurements router."""
+
 import logging
 from datetime import datetime
-from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -16,13 +16,13 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-@router.get("/measurements", response_model=List[MeasurementResponse])
+@router.get("/measurements", response_model=list[MeasurementResponse])
 async def get_measurements_endpoint(
     signal_ids: str = Query(..., description="Comma-separated signal IDs"),
     from_date: str = Query(..., alias="from", description="Start date (ISO format)"),
     to_date: str = Query(..., alias="to", description="End date (ISO format)"),
-    offset: Optional[int] = Query(None, ge=0, description="Number of records to skip"),
-    limit: Optional[int] = Query(None, ge=1, description="Maximum number of records to return"),
+    offset: int | None = Query(None, ge=0, description="Number of records to skip"),
+    limit: int | None = Query(None, ge=1, description="Maximum number of records to return"),
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ):
@@ -37,9 +37,13 @@ async def get_measurements_endpoint(
         to_dt = datetime.fromisoformat(to_date)
 
         if from_dt >= to_dt:
-            raise HTTPException(status_code=400, detail="Invalid date range: 'from' must be before 'to'")
+            raise HTTPException(
+                status_code=400, detail="Invalid date range: 'from' must be before 'to'"
+            )
 
-        measurements = get_measurements(db, signal_id_list, from_dt, to_dt, offset=offset, limit=limit)
+        measurements = get_measurements(
+            db, signal_id_list, from_dt, to_dt, offset=offset, limit=limit
+        )
 
         logger.debug("Returning %d measurements for signals %s", len(measurements), signal_id_list)
         return measurements
@@ -47,7 +51,7 @@ async def get_measurements_endpoint(
     except HTTPException:
         raise
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=f"Invalid input: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"Invalid input: {str(e)}") from e
     except Exception as e:
         logger.exception("Unexpected error in get_measurements")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e

@@ -1,9 +1,15 @@
 """Pytest configuration and shared fixtures.
 
 The test suite uses an in-memory SQLite database so it can run without a
-live PostgreSQL or Redis instance.  Authentication and Redis token checks are
-bypassed by overriding the relevant FastAPI dependencies.
+live PostgreSQL or Redis instance.
+
+Two clients are provided:
+- ``client``         — auth dependency overridden; use for business-logic tests.
+- ``client_no_auth`` — auth runs for real (against FakeRedis + SQLite); use to
+                       test login, logout, and 401 enforcement.
 """
+
+from contextlib import contextmanager
 from unittest.mock import patch
 
 import pytest
@@ -16,10 +22,10 @@ from db.models import User
 from db.seed import seed_database
 from db.session import get_db, setup_engine
 
-
 # ---------------------------------------------------------------------------
 # Minimal in-memory Redis stub (no external service required)
 # ---------------------------------------------------------------------------
+
 
 class _FakeRedis:
     """Implements just the redis.Redis methods used by auth/redis_client.py."""
@@ -41,31 +47,22 @@ class _FakeRedis:
 
 
 # ---------------------------------------------------------------------------
-# Dependency overrides
+# Shared setup helper
 # ---------------------------------------------------------------------------
 
-def _override_get_db():
-    """Yield a session bound to the in-memory SQLite engine."""
-    from db.session import _SessionFactory  # populated by setup_engine() below
-    db = _SessionFactory()
-    try:
-        yield db
-    finally:
-        db.close()
 
+@contextmanager
+def _build_client(*, override_auth: bool):
+    """Spin up an in-memory app and yield a TestClient.
 
-def _override_get_current_user():
-    """Return a synthetic active user, bypassing JWT + Redis validation."""
-    return User(id=1, username="testuser", hashed_password="", is_active=True)
-
-
-# ---------------------------------------------------------------------------
-# App / client fixture
-# ---------------------------------------------------------------------------
-
-@pytest.fixture(scope="module")
-def client():
-    """TestClient wired to an in-memory SQLite database with auth disabled."""
+    Parameters
+    ----------
+    override_auth:
+        When True the ``get_current_user`` dependency is replaced with a
+        stub that always returns an active user (no token required).
+        When False the real JWT + Redis path executes, allowing auth
+        behaviour to be tested end-to-end against FakeRedis.
+    """
     fake_redis = _FakeRedis()
 
     with patch("auth.redis_client._get_client", return_value=fake_redis):
@@ -80,9 +77,40 @@ def client():
         finally:
             db.close()
 
-        # 3. Create the app (no DB knowledge required)
+        # 3. Create app and wire overrides
+        def _override_get_db():
+            db = session_factory()
+            try:
+                yield db
+            finally:
+                db.close()
+
+        def _override_get_current_user():
+            return User(id=1, username="testuser", hashed_password="", is_active=True)
+
         app = create_app()
         app.dependency_overrides[get_db] = _override_get_db
-        app.dependency_overrides[get_current_user] = _override_get_current_user
+        if override_auth:
+            app.dependency_overrides[get_current_user] = _override_get_current_user
+
         with TestClient(app) as c:
             yield c
+
+
+# ---------------------------------------------------------------------------
+# Fixtures
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def client():
+    """TestClient with auth bypassed — for business-logic tests."""
+    with _build_client(override_auth=True) as c:
+        yield c
+
+
+@pytest.fixture(scope="module")
+def client_no_auth():
+    """TestClient with real auth — for login/logout/401 tests."""
+    with _build_client(override_auth=False) as c:
+        yield c

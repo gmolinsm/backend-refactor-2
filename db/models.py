@@ -1,4 +1,5 @@
 """SQLAlchemy ORM models — one class per database table."""
+
 from sqlalchemy import (
     BigInteger,
     Boolean,
@@ -28,9 +29,9 @@ class Asset(Base):
 class Signal(Base):
     __tablename__ = "signals"
 
-    id = Column(String, primary_key=True)          # SignalId
-    gid = Column(String, nullable=False)            # SignalGId (UUID stored as string)
-    name = Column(String, nullable=False)           # SignalName
+    id = Column(String, primary_key=True)  # SignalId
+    gid = Column(String, nullable=False)  # SignalGId (UUID stored as string)
+    name = Column(String, nullable=False)  # SignalName
     asset_id = Column(String, ForeignKey("assets.id"), nullable=False, index=True)
     unit = Column(String, nullable=True)
 
@@ -43,7 +44,9 @@ class Measurement(Base):
 
     # BigInteger on PostgreSQL (BIGSERIAL); Integer on SQLite (INTEGER PRIMARY KEY,
     # the only type SQLite auto-increments without an explicit value).
-    id = Column(BigInteger().with_variant(Integer(), "sqlite"), primary_key=True, autoincrement=True)
+    id = Column(
+        BigInteger().with_variant(Integer(), "sqlite"), primary_key=True, autoincrement=True
+    )
     signal_id = Column(String, ForeignKey("signals.id"), nullable=False, index=True)
     timestamp = Column(DateTime, nullable=False, index=True)
     value = Column(Float, nullable=False)

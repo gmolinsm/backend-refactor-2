@@ -1,12 +1,11 @@
 """Database operations for signals."""
-from typing import Dict, List
 
 from sqlalchemy.orm import Session
 
 from db.models import Signal
 
 
-def load_signals(db: Session) -> List[Dict]:
+def load_signals(db: Session) -> list[dict]:
     """Return all signals as plain dicts."""
     return [
         {

@@ -23,6 +23,7 @@ DATE_NO_DATA_TO = "2000-12-31T23:59:59"
 # Health check
 # ---------------------------------------------------------------------------
 
+
 def test_health_returns_200(client):
     response = client.get("/health")
     assert response.status_code == 200
@@ -33,16 +34,14 @@ def test_health_returns_json_status_ok(client):
     assert response.json() == {
         "status": "ok",
         "version": f"{get_config().api_version}",
-        "checks": {
-            "database": "ok",
-            "redis": "ok"
-        }
+        "checks": {"database": "ok", "redis": "ok"},
     }
 
 
 # ---------------------------------------------------------------------------
 # Authentication — /auth/token
 # ---------------------------------------------------------------------------
+
 
 def test_login_returns_token(client):
     """The seeded admin user can obtain a JWT."""
@@ -76,8 +75,74 @@ def test_login_unknown_user_returns_401(client):
 
 
 # ---------------------------------------------------------------------------
+# Authentication — /auth/logout  (uses real auth stack via client_no_auth)
+# ---------------------------------------------------------------------------
+
+
+def _get_token(client) -> str:
+    """Helper: log in as admin and return the bearer token."""
+    response = client.post(
+        "/auth/token",
+        data={"username": "admin", "password": "admin"},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert response.status_code == 200
+    return response.json()["access_token"]
+
+
+def test_logout_returns_204(client_no_auth):
+    token = _get_token(client_no_auth)
+    response = client_no_auth.post(
+        "/auth/logout",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 204
+
+
+def test_logout_invalidates_token(client_no_auth):
+    """A token cannot be used on a protected endpoint after logout."""
+    token = _get_token(client_no_auth)
+    client_no_auth.post(
+        "/auth/logout",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    response = client_no_auth.get(
+        "/api/v1/assets",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 401
+
+
+# ---------------------------------------------------------------------------
+# Auth enforcement — protected endpoints reject unauthenticated requests
+# ---------------------------------------------------------------------------
+
+
+def test_assets_requires_auth(client_no_auth):
+    response = client_no_auth.get("/api/v1/assets")
+    assert response.status_code == 401
+
+
+def test_stats_requires_auth(client_no_auth):
+    response = client_no_auth.get(
+        f"/api/v1/measurements/stats/{SIGNAL_ID}",
+        params={"from": DATE_FROM, "to": DATE_TO},
+    )
+    assert response.status_code == 401
+
+
+def test_legacy_measurements_requires_auth(client_no_auth):
+    response = client_no_auth.get(
+        "/measurements",
+        params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO},
+    )
+    assert response.status_code == 401
+
+
+# ---------------------------------------------------------------------------
 # Assets  (auth dependency overridden in conftest — no token required)
 # ---------------------------------------------------------------------------
+
 
 def test_get_assets_returns_200(client):
     response = client.get("/api/v1/assets")
@@ -136,6 +201,7 @@ def test_get_assets_negative_offset_is_invalid(client):
 # Measurements stats
 # ---------------------------------------------------------------------------
 
+
 def test_stats_returns_200_with_data(client):
     response = client.get(
         f"/api/v1/measurements/stats/{SIGNAL_ID}",
@@ -187,6 +253,7 @@ def test_stats_returns_400_for_invalid_date_format(client):
 # ---------------------------------------------------------------------------
 # Legacy measurements endpoint
 # ---------------------------------------------------------------------------
+
 
 def test_legacy_measurements_returns_200(client):
     response = client.get(
@@ -266,3 +333,34 @@ def test_legacy_measurements_negative_offset_is_invalid(client):
         params={"signal_ids": SIGNAL_ID, "from": DATE_FROM, "to": DATE_TO, "offset": -1},
     )
     assert response.status_code == 422
+
+
+def test_legacy_measurements_accepts_multiple_signal_ids(client):
+    """Comma-separated signal IDs are all queried."""
+    response = client.get(
+        "/measurements",
+        params={
+            "signal_ids": f"{SIGNAL_ID},000000",
+            "from": DATE_FROM,
+            "to": DATE_TO,
+        },
+    )
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
+
+
+# ---------------------------------------------------------------------------
+# Measurements stats — edge cases
+# ---------------------------------------------------------------------------
+
+
+def test_stats_unknown_signal_returns_zero_count(client):
+    """A signal that doesn't exist should return count=0 with null stats."""
+    response = client.get(
+        "/api/v1/measurements/stats/nonexistent_signal",
+        params={"from": DATE_FROM, "to": DATE_TO},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["count"] == 0
+    assert data["mean"] is None

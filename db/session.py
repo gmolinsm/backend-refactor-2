@@ -1,20 +1,23 @@
 """Database engine and session management."""
-from typing import Generator, Optional, Tuple
-from sqlalchemy.pool import StaticPool
+
+from collections.abc import Generator
+
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
+
 from core.config import get_config
 
 # Module-level singletons — initialised by setup_engine() which is called
 # from create_app() (production) or from tests/conftest.py (test suite).
-_engine: Optional[Engine] = None
-_SessionFactory: Optional[sessionmaker] = None
+_engine: Engine | None = None
+_SessionFactory: sessionmaker | None = None
 
 
 def setup_engine(
-    database_url: Optional[str] = None,
+    database_url: str | None = None,
     **engine_kwargs,
-) -> Tuple[Engine, sessionmaker]:
+) -> tuple[Engine, sessionmaker]:
     """Create (or replace) the engine and session factory.
 
     Call this once at startup.  Tests can call it again with a SQLite URL

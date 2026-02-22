@@ -2,14 +2,16 @@
 
 This runs once at startup when the tables are empty.  Re-running is a no-op.
 """
+
 import csv
 import json
 import logging
 import os
 from datetime import datetime
-from auth.password import hash_password
+
 from sqlalchemy.orm import Session
 
+from auth.password import hash_password
 from db.models import Asset, Measurement, Signal, User
 
 logger = logging.getLogger(__name__)
@@ -41,33 +43,38 @@ def seed_database(db: Session) -> None:
 # Private helpers
 # ---------------------------------------------------------------------------
 
+
 def _seed_assets(db: Session) -> None:
-    with open(_ASSETS_PATH, "r") as fh:
+    with open(_ASSETS_PATH) as fh:
         raw = json.load(fh)
 
     for item in raw:
-        db.add(Asset(
-            id=item["AssetID"],
-            latitude=float(item.get("Latitude", 0)),
-            longitude=float(item.get("Longitude", 0)),
-            description=item.get("descri"),
-        ))
+        db.add(
+            Asset(
+                id=item["AssetID"],
+                latitude=float(item.get("Latitude", 0)),
+                longitude=float(item.get("Longitude", 0)),
+                description=item.get("descri"),
+            )
+        )
     db.commit()
     logger.info("Seeded %d assets.", len(raw))
 
 
 def _seed_signals(db: Session) -> None:
-    with open(_SIGNALS_PATH, "r") as fh:
+    with open(_SIGNALS_PATH) as fh:
         raw = json.load(fh)
 
     for item in raw:
-        db.add(Signal(
-            id=item["SignalId"],
-            gid=item["SignalGId"],
-            name=item["SignalName"],
-            asset_id=item["AssetId"],
-            unit=item.get("Unit"),
-        ))
+        db.add(
+            Signal(
+                id=item["SignalId"],
+                gid=item["SignalGId"],
+                name=item["SignalName"],
+                asset_id=item["AssetId"],
+                unit=item.get("Unit"),
+            )
+        )
     db.commit()
     logger.info("Seeded %d signals.", len(raw))
 
@@ -76,7 +83,7 @@ def _seed_measurements(db: Session) -> None:
     count = 0
     batch: list[Measurement] = []
 
-    with open(_MEASUREMENTS_PATH, "r", encoding="utf-8-sig") as fh:
+    with open(_MEASUREMENTS_PATH, encoding="utf-8-sig") as fh:
         reader = csv.DictReader(fh, delimiter="|")
         for row in reader:
             try:
@@ -105,11 +112,13 @@ def _seed_default_user(db: Session) -> None:
     if db.query(User).count() > 0:
         return
 
-    db.add(User(
-        username="admin",
-        hashed_password=hash_password("admin"),
-        is_active=True,
-    ))
+    db.add(
+        User(
+            username="admin",
+            hashed_password=hash_password("admin"),
+            is_active=True,
+        )
+    )
     db.commit()
     logger.info("Created default user: admin / admin  (change the password!)")
 

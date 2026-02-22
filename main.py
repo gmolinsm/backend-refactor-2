@@ -1,10 +1,10 @@
 """Main entry point for the application."""
+
 import uvicorn
+from fastapi.middleware.cors import CORSMiddleware
 
 from app import create_app
 from core.config import get_config
-
-from fastapi.middleware.cors import CORSMiddleware
 
 app = create_app()
 

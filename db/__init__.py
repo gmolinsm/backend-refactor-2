@@ -1,4 +1,5 @@
 """Database package."""
+
 from db.assets import get_assets
 from db.measurements import get_measurements
 from db.session import get_db

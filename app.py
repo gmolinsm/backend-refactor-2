@@ -1,4 +1,5 @@
 """Application factory and configuration."""
+
 import logging
 import logging.config
 
@@ -8,30 +9,32 @@ from sqlalchemy import text
 
 from core.config import get_config
 from db.session import get_engine
-from routes import assets, measurements, measurements_legacy, auth
+from routes import assets, auth, measurements, measurements_legacy
 
 
 def _configure_logging(log_level: str) -> None:
-    logging.config.dictConfig({
-        "version": 1,
-        "disable_existing_loggers": False,
-        "formatters": {
-            "default": {
-                "format": "%(asctime)s %(levelname)s %(name)s: %(message)s",
-                "datefmt": "%Y-%m-%dT%H:%M:%S",
-            }
-        },
-        "handlers": {
-            "console": {
-                "class": "logging.StreamHandler",
-                "formatter": "default",
-            }
-        },
-        "root": {
-            "handlers": ["console"],
-            "level": log_level.upper(),
-        },
-    })
+    logging.config.dictConfig(
+        {
+            "version": 1,
+            "disable_existing_loggers": False,
+            "formatters": {
+                "default": {
+                    "format": "%(asctime)s %(levelname)s %(name)s: %(message)s",
+                    "datefmt": "%Y-%m-%dT%H:%M:%S",
+                }
+            },
+            "handlers": {
+                "console": {
+                    "class": "logging.StreamHandler",
+                    "formatter": "default",
+                }
+            },
+            "root": {
+                "handlers": ["console"],
+                "level": log_level.upper(),
+            },
+        }
+    )
 
 
 def create_app() -> FastAPI:
@@ -74,6 +77,7 @@ def create_app() -> FastAPI:
             checks["database"] = "error"
 
         from auth.redis_client import ping as redis_ping
+
         checks["redis"] = "ok" if redis_ping() else "error"
 
         healthy = all(v == "ok" for v in checks.values())

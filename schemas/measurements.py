@@ -1,15 +1,17 @@
 """Measurement API schemas."""
+
 from datetime import datetime
-from typing import List, Optional
-from pydantic import BaseModel, field_validator, model_validator
+
+from pydantic import BaseModel
 
 
 class MeasurementRequest(BaseModel):
     """Request schema for measurements endpoint."""
 
-    signal_ids: List[str]
+    signal_ids: list[str]
     from_date: datetime
     to_date: datetime
+
 
 class MeasurementResponse(BaseModel):
     """Response schema for a single measurement reading."""
@@ -17,7 +19,8 @@ class MeasurementResponse(BaseModel):
     signal_id: str
     timestamp: datetime
     value: float
-    unit: Optional[str] = None
+    unit: str | None = None
+
 
 class MeasurementStatsResponse(BaseModel):
     """Response schema for the signal statistics endpoint."""
@@ -26,9 +29,8 @@ class MeasurementStatsResponse(BaseModel):
     from_date: str
     to_date: str
     count: int
-    mean: Optional[float] = None
-    min: Optional[float] = None
-    max: Optional[float] = None
-    median: Optional[float] = None
-    std_dev: Optional[float] = None
-
+    mean: float | None = None
+    min: float | None = None
+    max: float | None = None
+    median: float | None = None
+    std_dev: float | None = None

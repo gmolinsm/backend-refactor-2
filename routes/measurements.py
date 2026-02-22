@@ -1,4 +1,5 @@
 """Measurements statistics router."""
+
 import logging
 from datetime import datetime
 
@@ -35,7 +36,7 @@ async def get_signal_stats(
         to_dt = datetime.fromisoformat(to_date)
         return measurement_service.calculate_signal_stats(db, signal_id, from_dt, to_dt)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         logger.exception("Unexpected error in get_signal_stats for signal %s", signal_id)
-        raise HTTPException(status_code=500, detail=f"Error calculating stats: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error calculating stats: {str(e)}") from e

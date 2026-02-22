@@ -4,6 +4,7 @@ Each active token's JTI is stored as a key with a TTL equal to the token's
 remaining lifetime.  Logout deletes the key, making the token immediately
 invalid even before its JWT expiry time.
 """
+
 from functools import lru_cache
 
 import redis
@@ -12,6 +13,7 @@ import redis
 @lru_cache(maxsize=1)
 def _get_client() -> redis.Redis:
     from core.config import get_config
+
     return redis.from_url(get_config().redis_url, decode_responses=True)
 
 

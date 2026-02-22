@@ -1,6 +1,6 @@
 """Assets endpoint (v1)."""
+
 import logging
-from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -16,10 +16,10 @@ router = APIRouter()
 asset_service = AssetService()
 
 
-@router.get("/assets", response_model=List[AssetResponse])
+@router.get("/assets", response_model=list[AssetResponse])
 async def get_assets(
-    offset: Optional[int] = Query(None, ge=0, description="Number of records to skip"),
-    limit: Optional[int] = Query(None, ge=1, description="Maximum number of records to return"),
+    offset: int | None = Query(None, ge=0, description="Number of records to skip"),
+    limit: int | None = Query(None, ge=1, description="Maximum number of records to return"),
     db: Session = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ):
@@ -33,4 +33,4 @@ async def get_assets(
         raise
     except Exception as e:
         logger.exception("Unexpected error in get_assets")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e

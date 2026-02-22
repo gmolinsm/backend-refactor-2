@@ -1,4 +1,5 @@
 """Authentication endpoints — OAuth2 password flow with JWT."""
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel
