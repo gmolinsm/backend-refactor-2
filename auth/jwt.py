@@ -2,7 +2,7 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
-
+from core.config import get_config
 from jose import JWTError, jwt
 
 
@@ -11,7 +11,6 @@ def create_access_token(subject: str) -> Tuple[str, str]:
 
     Returns ``(encoded_token, jti)`` so the caller can store the JTI in Redis.
     """
-    from core.config import get_config  # local import avoids circular deps at module load
     settings = get_config()
 
     jti = str(uuid.uuid4())
@@ -28,7 +27,6 @@ def create_access_token(subject: str) -> Tuple[str, str]:
 
 def decode_token(token: str) -> Optional[dict]:
     """Verify signature + expiry and return the payload, or ``None`` on failure."""
-    from core.config import get_config
     settings = get_config()
 
     try:

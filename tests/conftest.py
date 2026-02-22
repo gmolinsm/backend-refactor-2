@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from app import create_app
 from auth.dependencies import get_current_user
 from db.base import Base
-from db.models import Asset, Measurement, Signal, User  # noqa: F401 — register models
+from db.models import User
 from db.seed import seed_database
 from db.session import get_db, setup_engine
 

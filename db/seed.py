@@ -7,7 +7,7 @@ import json
 import logging
 import os
 from datetime import datetime
-
+from auth.password import hash_password
 from sqlalchemy.orm import Session
 
 from db.models import Asset, Measurement, Signal, User
@@ -104,9 +104,6 @@ def _seed_measurements(db: Session) -> None:
 def _seed_default_user(db: Session) -> None:
     if db.query(User).count() > 0:
         return
-
-    # Import here to avoid a circular dependency at module load time
-    from auth.password import hash_password
 
     db.add(User(
         username="admin",

@@ -1,8 +1,9 @@
 """Database engine and session management."""
 from typing import Generator, Optional, Tuple
-
+from sqlalchemy.pool import StaticPool
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
+from core.config import get_config
 
 # Module-level singletons — initialised by setup_engine() which is called
 # from create_app() (production) or from tests/conftest.py (test suite).
@@ -23,22 +24,15 @@ def setup_engine(
     global _engine, _SessionFactory
 
     if database_url is None:
-        from core.config import get_config
         database_url = get_config().database_url
 
-    is_sqlite = database_url.startswith("sqlite")
-    if is_sqlite:
+    if database_url == "sqlite://":
         # For in-memory SQLite (no file path after "sqlite://") every new
         # connection would otherwise get a fresh, empty database.  StaticPool
         # forces all sessions to share a single underlying connection so that
         # tables created during seeding remain visible to request handlers.
-        is_memory = database_url in ("sqlite://", "sqlite:///:memory:")
-        if is_memory:
-            from sqlalchemy.pool import StaticPool
-            engine_kwargs.setdefault("connect_args", {"check_same_thread": False})
-            engine_kwargs.setdefault("poolclass", StaticPool)
-        else:
-            engine_kwargs.setdefault("connect_args", {"check_same_thread": False})
+        engine_kwargs.setdefault("connect_args", {"check_same_thread": False})
+        engine_kwargs.setdefault("poolclass", StaticPool)
         _engine = create_engine(database_url, **engine_kwargs)
     else:
         _engine = create_engine(database_url, pool_pre_ping=True, **engine_kwargs)
