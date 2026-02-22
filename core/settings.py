@@ -24,6 +24,9 @@ class AppSettings(BaseSettings):
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
 
+    # CORS allowed origins, change in production to restrict to your frontend domains
+    allowed_origins: str = ""  # Use comma-separated list in .env, e.g. "https://app.company.com,https://admin.company.com"
+
     # Redis connection string
     redis_url: str = "redis://localhost:6379/0"
 
