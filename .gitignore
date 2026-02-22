@@ -1,8 +1,6 @@
 __pycache__/
 env/
 .env
-*.json
-*.csv
 
 # Local builds
 dist/
