@@ -19,10 +19,18 @@ app.add_middleware(
 )
 
 if __name__ == "__main__":
-    settings = get_config()
+    # Pass the app object directly (not the "main:app" import string) so
+    # uvicorn uses the already-created instance without re-importing this
+    # module, which would call create_app() — and its startup log — a second
+    # time. Note: hot-reload requires the string form; for development use
+    # the CLI instead:  uvicorn main:app --reload
     uvicorn.run(
-        "main:app",
+        app,
         host="0.0.0.0",
         port=8000,
-        reload=settings.debug_mode,
+        # Disable uvicorn's default log config so our dictConfig (set up in
+        # create_app → _configure_logging) is the sole logging authority.
+        # The uvicorn.* loggers are explicitly registered in _configure_logging
+        # so their output still flows through our JSON handler.
+        log_config=None,
     )

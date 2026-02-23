@@ -21,6 +21,8 @@ dependencies = [
     "bcrypt>=5.0.0",
     # Redis
     "redis>=5.0.1",
+    # Logging
+    "python-json-logger>=2.0.4,<3",
 ]
 
 [project.optional-dependencies]

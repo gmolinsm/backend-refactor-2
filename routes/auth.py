@@ -1,5 +1,7 @@
 """Authentication endpoints — OAuth2 password flow with JWT."""
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel
@@ -13,6 +15,7 @@ from core.config import get_config
 from db.models import User
 from db.session import get_db
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
@@ -35,6 +38,7 @@ async def login(
     user: User | None = db.query(User).filter(User.username == form_data.username).first()
 
     if not user or not verify_password(form_data.password, user.hashed_password):
+        logger.warning("Failed login attempt", extra={"username": form_data.username})
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",
@@ -42,12 +46,14 @@ async def login(
         )
 
     if not user.is_active:
+        logger.warning("Login attempt for inactive account", extra={"username": user.username})
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Inactive user")
 
     settings = get_config()
     token, jti = create_access_token(user.username)
     store_token(jti, user.username, ttl_seconds=settings.access_token_expire_minutes * 60)
 
+    logger.info("User logged in", extra={"username": user.username})
     return Token(access_token=token, token_type="bearer")
 
 
@@ -64,3 +70,4 @@ async def logout(
     payload = decode_token(token)
     if payload and (jti := payload.get("jti")):
         revoke_token(jti)
+    logger.info("User logged out", extra={"username": _current_user.username})
