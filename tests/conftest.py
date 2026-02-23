@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 
 from app import create_app
 from auth.dependencies import get_current_user
+from auth.password import hash_password
 from db.base import Base
 from db.models import User
 from db.seed import seed_database
@@ -70,10 +71,18 @@ def _build_client(*, override_auth: bool):
         engine, session_factory = setup_engine("sqlite://")
         Base.metadata.create_all(bind=engine)
 
-        # 2. Seed tables with test data
+        # 2. Seed tables with test data (includes an inactive user for auth tests)
         db = session_factory()
         try:
             seed_database(db)
+            db.add(
+                User(
+                    username="inactive_user",
+                    hashed_password=hash_password("password"),
+                    is_active=False,
+                )
+            )
+            db.commit()
         finally:
             db.close()
 

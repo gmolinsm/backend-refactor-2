@@ -74,6 +74,16 @@ def test_login_unknown_user_returns_401(client):
     assert response.status_code == 401
 
 
+def test_login_inactive_user_returns_400(client_no_auth):
+    """An account with is_active=False is rejected with 400, not 401."""
+    response = client_no_auth.post(
+        "/auth/token",
+        data={"username": "inactive_user", "password": "password"},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert response.status_code == 400
+
+
 # ---------------------------------------------------------------------------
 # Authentication — /auth/logout  (uses real auth stack via client_no_auth)
 # ---------------------------------------------------------------------------
@@ -111,6 +121,17 @@ def test_logout_invalidates_token(client_no_auth):
         headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 401
+
+
+def test_valid_token_grants_access_to_protected_endpoint(client_no_auth):
+    """End-to-end: login → use real token → protected endpoint returns 200."""
+    token = _get_token(client_no_auth)
+    response = client_no_auth.get(
+        "/api/v1/assets",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
 
 
 # ---------------------------------------------------------------------------
