@@ -9,3 +9,6 @@ signals_api.egg-info/
 # Coverage
 .coverage
 htmlcov/
+
+.terraform*
+*.tfstate

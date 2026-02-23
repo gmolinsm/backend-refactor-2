@@ -141,9 +141,9 @@ resource "azurerm_private_dns_zone_virtual_network_link" "postgres" {
   tags                  = local.common_tags
 }
 
-# Redis (private endpoint)
+# Redis (private endpoint) — Azure Managed Redis uses a region-scoped DNS zone
 resource "azurerm_private_dns_zone" "redis" {
-  name                = "privatelink.redis.cache.windows.net"
+  name                = "privatelink.redis.azure.net"
   resource_group_name = azurerm_resource_group.main.name
   tags                = local.common_tags
 }

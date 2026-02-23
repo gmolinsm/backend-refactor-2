@@ -1,7 +1,7 @@
 variable "location" {
   description = "Azure region for all resources (e.g. eastus, westeurope)"
   type        = string
-  default     = "eastus"
+  default     = "canadaeast"
 }
 
 variable "environment" {

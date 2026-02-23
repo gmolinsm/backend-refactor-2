@@ -35,23 +35,19 @@ resource "azurerm_postgresql_flexible_server_database" "app" {
 }
 
 # ---------------------------------------------------------------------------
-# Azure Cache for Redis
+# Azure Managed Redis
 # Private endpoint makes it accessible only from within the VNet.
-# TLS-only (port 6380) — the app connects with rediss:// scheme.
+# TLS-only (port 10000) — the app connects with rediss:// scheme.
 # ---------------------------------------------------------------------------
-resource "azurerm_redis_cache" "main" {
-  name                          = "${local.prefix}-redis"
-  location                      = azurerm_resource_group.main.location
-  resource_group_name           = azurerm_resource_group.main.name
-  capacity                      = 1       # Standard C1 = 1 GB; use C0 Basic for dev
-  family                        = "C"
-  sku_name                      = "Standard" # Standard = replicated; Basic has no SLA
-  enable_non_ssl_port           = false
-  minimum_tls_version           = "1.2"
-  public_network_access_enabled = false
+resource "azurerm_managed_redis" "main" {
+  name                = "${local.prefix}-redis"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  sku_name            = "Balanced_B1" # ~1 GB balanced; upgrade to Balanced_B5 for more capacity
 
-  redis_configuration {
-    maxmemory_policy = "allkeys-lru" # evict least-recently-used keys when memory is full
+  # Enable access-key authentication so the app can connect via a rediss:// URL
+  default_database {
+    access_keys_authentication_enabled = true
   }
 
   tags = local.common_tags
@@ -67,9 +63,9 @@ resource "azurerm_private_endpoint" "redis" {
 
   private_service_connection {
     name                           = "${local.prefix}-redis-psc"
-    private_connection_resource_id = azurerm_redis_cache.main.id
+    private_connection_resource_id = azurerm_managed_redis.main.id
     is_manual_connection           = false
-    subresource_names              = ["redisCache"]
+    subresource_names              = ["redisEnterprise"]
   }
 
   private_dns_zone_group {

@@ -15,7 +15,7 @@ resource "azurerm_key_vault" "main" {
   sku_name                   = "standard"
   soft_delete_retention_days = 7
   purge_protection_enabled   = false # set true in production to prevent accidental deletion
-  enable_rbac_authorization  = true  # use Azure RBAC instead of legacy access policies
+  rbac_authorization_enabled = true  # use Azure RBAC instead of legacy access policies
   tags                       = local.common_tags
 }
 
@@ -34,8 +34,8 @@ locals {
   # PostgreSQL: matches the format in .env.example (SQLAlchemy default dialect)
   database_url = "postgresql://${var.postgres_admin_username}:${local.postgres_password}@${azurerm_postgresql_flexible_server.main.fqdn}:5432/${var.postgres_db_name}"
 
-  # Redis: rediss:// (double-s) = TLS; Azure Redis uses port 6380 for encrypted connections
-  redis_url = "rediss://:${azurerm_redis_cache.main.primary_access_key}@${azurerm_redis_cache.main.hostname}:6380/0"
+  # Redis: rediss:// (double-s) = TLS; Azure Managed Redis uses port 10000 for encrypted connections
+  redis_url = "rediss://:${azurerm_managed_redis.main.default_database[0].primary_access_key}@${azurerm_managed_redis.main.hostname}:10000/0"
 }
 
 # ---------------------------------------------------------------------------

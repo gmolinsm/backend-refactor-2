@@ -4,7 +4,7 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~> 3.116"
+      version = "~> 4.50" # azurerm_managed_redis was introduced in 4.50
     }
     random = {
       source  = "hashicorp/random"

@@ -150,29 +150,29 @@ resource "azurerm_container_app" "api" {
       # Health probes — map to the existing /health endpoint in the app
       # ---------------------------------------------------------------------------
       liveness_probe {
-        transport        = "HTTP"
-        path             = "/health"
-        port             = 8000
-        interval_seconds = 30
-        timeout          = 5
+        transport               = "HTTP"
+        path                    = "/health"
+        port                    = 8000
+        interval_seconds        = 30
+        timeout                 = 5
         failure_count_threshold = 3
       }
 
       readiness_probe {
-        transport        = "HTTP"
-        path             = "/health"
-        port             = 8000
-        interval_seconds = 10
-        timeout          = 5
+        transport               = "HTTP"
+        path                    = "/health"
+        port                    = 8000
+        interval_seconds        = 10
+        timeout                 = 5
         failure_count_threshold = 3
       }
 
       startup_probe {
-        transport        = "HTTP"
-        path             = "/health"
-        port             = 8000
-        interval_seconds = 10
-        timeout          = 5
+        transport               = "HTTP"
+        path                    = "/health"
+        port                    = 8000
+        interval_seconds        = 10
+        timeout                 = 5
         failure_count_threshold = 10 # allow up to 100s for cold start + DB migrations
       }
     }
