@@ -12,3 +12,5 @@ htmlcov/
 
 .terraform*
 *.tfstate
+
+.claude
